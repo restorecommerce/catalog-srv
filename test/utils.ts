@@ -11,8 +11,8 @@ export const cfg = createServiceConfig(process.cwd());
 export const logger = createLogger(cfg.get('logger'));
 
 export async function startWorker(): Promise<Worker> {
-  const worker = new Worker(cfg, logger);
-  await worker.start();
+  const worker = new Worker();
+  await worker.start(cfg, logger);
   return worker;
 }
   
@@ -42,7 +42,8 @@ export async function mockServices(configs: { [key: string]: any }) {
       return;
     }
 
-    if (!rules[name]) {
+    const rule = rules[name as keyof typeof rules];
+    if (!rule) {
       throw new Error(`No mocking rules for ${name} in mocks.ts!`)
     }
 
@@ -52,7 +53,7 @@ export async function mockServices(configs: { [key: string]: any }) {
       config.mock.protoPath,
       config.mock.packageName,
       config.mock.serviceName,
-      rules[name],
+      rule,
       config.mock.protoLoadOptions,
     ).start();
   }).filter(m => !!m)) as GrpcMockServer[];

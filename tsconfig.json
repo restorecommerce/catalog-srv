@@ -5,11 +5,8 @@
   ],
   "exclude": [
     "node_modules",
-    "lib",
+    "dist",
+    "test",
     "doc"
-  ],
-  "compilerOptions": {
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true
-  }
+  ]
 }

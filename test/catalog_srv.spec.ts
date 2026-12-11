@@ -1,4 +1,4 @@
-import {} from 'mocha';
+import { it, describe, beforeAll, afterAll } from 'vitest';
 import should from 'should';
 import { createChannel, createClient, GrpcClientConfig } from '@restorecommerce/grpc-client';
 import { Worker } from '../src/worker.js';
@@ -12,8 +12,6 @@ import {
 import {
   ProductServiceDefinition,
   ProductServiceClient,
-  ProductList,
-  DeepPartial,
 } from '@restorecommerce/rc-grpc-clients/dist/generated/io/restorecommerce/product.js';
 import {
   ReadRequest, Sort_SortOrder, DeleteRequest
@@ -49,10 +47,10 @@ describe('The Catalog Service:', () => {
     }
   };
 
-  before(async function (): Promise<any> {
+  beforeAll(async function (): Promise<any> {
     mocking = await mockServices(cfg.get('client'));
-    worker = new Worker(cfg);
-    await worker.start();
+    worker = new Worker();
+    await worker.start(cfg);
     const manufacturerCfg = cfg.get('client:manufacturer');
     const productCfg = cfg.get('client:product');
     manufacturerSrv = createClient(
@@ -73,7 +71,7 @@ describe('The Catalog Service:', () => {
     );
   });
 
-  after(async () => {
+  afterAll(async () => {
     await manufacturerSrv?.delete({
       collection: true,
       subject: subjects.superadmin
